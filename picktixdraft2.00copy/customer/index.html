@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PickTix — Reserve a Ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2"> 
+</head>
+<body>
+
+<header class="top" id="mainNav">
+  <div class="brand">Pick <em>Tix</em></div>
+  <div class="navlinks">
+    <button id="navHome" onclick="showScreen('home')" style="display:none;">Browse</button>
+    <button id="navDash" onclick="requireAuth('dashboard')" style="display:none;">Dashboard</button>
+    <button id="navTickets" onclick="location.href='my-tickets.php'" style="display:none;">My tickets</button>
+    <button id="navHomePublic" onclick="showScreen('landing')">Home</button>
+    <button id="navAbout" onclick="showScreen('about')">About</button>
+    <span class="guest-badge" id="guestBadge" style="display:none;" title="Reservations made as a guest aren't saved to an account">Guest</span>
+    <button id="navLogin" onclick="navigateToAuth('dashboard')">Log in</button>
+    <button class="avatar" title="Log out" onclick="logout()" id="avatarBtn" style="display:none;">G</button>
+  </div>
+</header>
+
+<main id="mainEl">
+
+  <div class="app-error" id="appError" style="display:none;"></div>
+
+  <section class="screen" id="screen-landing">
+    <div class="land-hero">
+      <p class="eyebrow">Now showing near you</p>
+      <h1>Skip the line.<br><em>Pick your seat.</em></h1>
+      <p class="lead">Browse what's playing, choose the exact seats you want, and reserve them in seconds.</p>
+      <button class="cta big" onclick="switchAuth('signup'); showScreen('auth');">Get your tickets</button>
+      <p class="fine">Tickets from ₱300 · No box office queue</p>
+    </div>
+    <div class="poster-strip" id="landingPosters"></div>
+    <div class="steps">
+      <div><span class="step-num">1</span><h3>Pick a film</h3><p>Filter by genre and see today's showtimes.</p></div>
+      <div><span class="step-num">2</span><h3>Choose your seats</h3><p>See the hall map and grab the best spot.</p></div>
+      <div><span class="step-num">3</span><h3>Show your code</h3><p>Give your reservation code at the counter and pay there.</p></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-about">
+    <div class="auth-wrap">
+      <div class="brand">Pick <em>Tix</em></div>
+      <h1 style="font-size:24px; margin:20px 0 12px; text-align:center;">About PickTix</h1>
+      <p style="color:var(--ink-soft); font-size:14px; line-height:1.6; text-align:center;">
+        PickTix helps you find a film playing near you and reserve seats in seconds — pick a genre, choose a showtime, and grab the exact seats you want in the theater.
+      </p>
+      <button class="cta full" style="margin-top:22px;" onclick="switchAuth('signup'); showScreen('auth');">Get started</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-auth">
+    <div class="auth-wrap">
+      <div class="brand">Pick <em>Tix</em></div>
+      <p class="sub">Reserve seats at your neighborhood theater.</p>
+      <div class="tabs">
+        <button class="active" id="tabLogin" onclick="switchAuth('login')">Log in</button>
+        <button id="tabSignup" onclick="switchAuth('signup')">Sign up</button>
+      </div>
+      <div id="signupNameFields" style="display:none;">
+        <div class="field">
+          <label for="authLastName">Last name</label>
+          <input id="authLastName" type="text" placeholder="Dela Cruz">
+        </div>
+        <div class="field">
+          <label for="authFirstName">First name</label>
+          <input id="authFirstName" type="text" placeholder="Jordan">
+        </div>
+        <div class="field">
+          <label for="authMiddleName">Middle name <span class="opt-label">(optional)</span></label>
+          <input id="authMiddleName" type="text" placeholder="Santos">
+        </div>
+      </div>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" placeholder="jordan@email.com">
+      </div>
+      <div class="field">
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" placeholder="••••••••" autocomplete="current-password">
+        <p class="field-hint" id="passHint" style="display:none;">At least 6 characters.</p>
+      </div>
+      <p class="form-error" id="authError"></p>
+      <button class="cta full" id="authSubmit" onclick="login()">Log in</button>
+      <button class="guest-link" onclick="login('Guest')">Continue as guest</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-home">
+    <div class="hero">
+      <h1>Now showing</h1>
+      <p>Pick a genre, then a film, then your seats.</p>
+    </div>
+    <div class="search-bar" role="search">
+      <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="movieSearch" type="search" placeholder="Search films by title" autocomplete="off" spellcheck="false"
+             aria-label="Search films by title" oninput="setQuery(this.value)">
+      <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" onclick="clearSearch(true)" style="display:none;">&#10005;</button>
+    </div>
+    <div class="chips" id="genreChips" role="group" aria-label="Filter by genre"></div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <div class="movie-grid" id="movieList"></div>
+  </section>
+
+  <section class="screen" id="screen-dashboard">
+    <h1 class="dash-greeting" id="dashGreeting">Welcome back</h1>
+    <p class="dash-sub">Here's what's coming up.</p>
+    <div class="guest-note" id="guestNote" style="display:none;">
+      You're using PickTix as a guest, so your reservations aren't saved to an account. Keep the reservation code you get.
+      <button class="link-btn" onclick="switchAuth('login'); navigateToAuth('dashboard');">Log in</button> or
+      <button class="link-btn" onclick="switchAuth('signup'); navigateToAuth('dashboard');">sign up</button> to keep them.
+    </div>
+    <p class="section-label">Your reservations</p>
+    <div class="reservation-cards" id="reservationCards"></div>
+    <p class="section-label">Browse by genre</p>
+    <div class="quick-grid" id="quickGenres"></div>
+  </section>
+
+  <section class="screen" id="screen-movie">
+    <button class="back" onclick="showScreen('home')">← Browse</button>
+    <div class="film-head">
+      <div class="poster" id="timesPoster"></div>
+      <div>
+        <h2 id="timesTitle"></h2>
+        <p class="meta" id="timesMeta"></p>
+      </div>
+    </div>
+    <p class="synopsis" id="timesSynopsis"></p>
+    <div class="times-label">Select a date</div>
+    <div class="date-tabs" id="dateTabs"></div>
+    <div class="times-label" id="timesLabel"></div>
+    <div class="time-grid" id="timeGrid"></div>
+  </section>
+
+  <section class="screen" id="screen-seats">
+    <div class="seats-wrap">
+      <button class="back" onclick="showScreen('movie')">← Showtimes</button>
+      <div class="seats-film">
+        <p class="seats-film-label">You're reserving</p>
+        <h2 id="seatsTitle"></h2>
+        <p class="seats-film-meta" id="seatsMeta"></p>
+      </div>
+      <div class="screen-curve"></div>
+      <div class="screen-label">SCREEN</div>
+      <p class="hall-label" id="hallLabel"></p>
+      <p class="form-error seat-note" id="seatNote" role="status"></p>
+      <div class="seat-map-scroll"><div class="seat-map" id="seatMap"></div></div>
+      <div class="legend">
+        <span><i class="swatch"></i>Available</span>
+        <span><i class="swatch selected"></i>Selected</span>
+        <span><i class="swatch taken"></i>Taken</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-checkout">
+    <div class="checkout-wrap">
+      <button class="back" onclick="showScreen('seats')">← Seats</button>
+      <h2 style="font-size:22px; margin:0 0 16px;">Your reservation</h2>
+      <div class="ticket">
+        <div class="stub-top">
+          <h2 id="coTitle"></h2>
+          <p id="coMeta"></p>
+        </div>
+        <div class="ticket-rows">
+          <div><span>Seats</span><strong id="coSeats"></strong></div>
+          <div><span>Tickets</span><strong id="coCount"></strong></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="nameInput">Name on reservation</label>
+        <input id="nameInput" type="text" placeholder="Jordan Lee">
+      </div>
+      <div class="field">
+        <label for="emailInput">Email for your reservation</label>
+        <input id="emailInput" type="email" placeholder="jordan@email.com">
+      </div>
+      <p class="fine-note">Your seats are reserved right away. Pay for your tickets at the cinema counter.</p>
+      <p class="form-error" id="coError"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-confirm">
+    <div class="confirm-wrap">
+      <div class="stamp">✓</div>
+      <h2>Reservation confirmed</h2>
+      <p>Your seats are reserved. Show the code below at the counter and pay for your tickets there.</p>
+      <div class="ticket">
+        <div class="stub-top">
+          <h2 id="cfTitle"></h2>
+          <p id="cfMeta"></p>
+        </div>
+        <div class="ticket-rows">
+          <div><span>Seats</span><strong id="cfSeats"></strong></div>
+          <div><span>Reserved for</span><strong id="cfName"></strong></div>
+          <div><span>Reservation code</span><strong id="cfCode"></strong></div>
+          <div><span>To pay at counter</span><strong id="cfTotal"></strong></div>
+        </div>
+        <div class="barcode"></div>
+      </div>
+      <button class="cta full" onclick="showScreen('dashboard')">Back to dashboard</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="summary-bar" id="summaryBar" style="display:none;"></div>
+
+<script src="script.js?v=2"></script>
+</body>
+</html>
